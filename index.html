@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина по УК РФ от 🖤Xz.Bizz🖤</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .floating-books {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .book {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.1;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translate(0, 0) rotate(0deg); 
+            }
+            25% { 
+                transform: translate(20px, 15px) rotate(5deg); 
+            }
+            50% { 
+                transform: translate(-15px, 25px) rotate(-5deg); 
+            }
+            75% { 
+                transform: translate(25px, -10px) rotate(3deg); 
+            }
+        }
+
+        .book:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; }
+        .book:nth-child(2) { top: 20%; left: 80%; animation-delay: -2s; }
+        .book:nth-child(3) { top: 60%; left: 10%; animation-delay: -4s; }
+        .book:nth-child(4) { top: 40%; left: 70%; animation-delay: -6s; }
+        .book:nth-child(5) { top: 80%; left: 20%; animation-delay: -8s; }
+        .book:nth-child(6) { top: 15%; left: 50%; animation-delay: -10s; }
+        .book:nth-child(7) { top: 70%; left: 85%; animation-delay: -12s; }
+        .book:nth-child(8) { top: 30%; left: 25%; animation-delay: -14s; }
+        .book:nth-child(9) { top: 85%; left: 60%; animation-delay: -16s; }
+        .book:nth-child(10) { top: 45%; left: 40%; animation-delay: -18s; }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 20px;
+            min-height: auto;
+            overflow: visible;
+        }
+
+        #gameScreen .container {
+            max-height: 85vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+      .btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            font-weight: 600;
+            width: 100%;
+            max-width: 280px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 107, 107, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-hint:hover {
+            box-shadow: 0 12px 30px rgba(76, 175, 80, 0.6);
+        }
+
+        .btn-hint:disabled {
+            background: linear-gradient(135deg, #9E9E9E, #757575);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .timer, .score, .hint-counter {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 12px 20px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .question {
+            font-size: 22px;
+            margin: 30px 0;
+            line-height: 1.6;
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            backdrop-filter: blur(10px);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .option.correct {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.3), rgba(76, 175, 80, 0.5));
+            border-color: #4CAF50;
+        }
+
+        .option.incorrect {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.3), rgba(244, 67, 54, 0.5));
+            border-color: #F44336;
+        }
+
+        .option.hint-highlight {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.3), rgba(255, 193, 7, 0.5));
+            border-color: #FFC107;
+            animation: pulse-hint 2s infinite;
+        }
+      @keyframes pulse-hint {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .result-icon {
+            font-size: 100px;
+            margin: 25px 0;
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.3));
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 25px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A, #CDDC39);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .question-counter {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+
+        .rating {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 20px 0;
+            background: linear-gradient(45deg, #FFD700, #FFA000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rating-text {
+            font-size: 20px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .time-per-question {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 15px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+            width: 100%;
+        }
+
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .hint-info {
+            background: rgba(255, 193, 7, 0.2);
+            padding: 10px 15px;
+            border-radius: 15px;
+            margin: 10px 0;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            #gameScreen .container {
+                max-height: 90vh;
+                padding: 15px;
+            }
+            h1 { font-size: 28px; }
+            .question { font-size: 20px; padding: 20px; margin: 20px 0; }
+            .btn { padding: 16px 30px; font-size: 16px; }
+            .stats { flex-direction: column; }
+            .timer, .score, .hint-counter { min-width: 100%; }
+            .feature-list { grid-template-columns: 1fr; }
+        }
+
+        #gameScreen .container::-webkit-scrollbar {
+            display: none;
+        }
+        #gameScreen .container {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+      @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-books">
+        <div class="book">📕</div>
+        <div class="book">📘</div>
+        <div class="book">📗</div>
+        <div class="book">📙</div>
+        <div class="book">📓</div>
+        <div class="book">📒</div>
+        <div class="book">📔</div>
+        <div class="book">📚</div>
+        <div class="book">⚖️</div>
+        <div class="book">📖</div>
+    </div>
+
+    <!-- Стартовый экран -->
+    <div id="startScreen" class="screen active">
+        <div class="container">
+            <h1>⚖️ Викторина по УК РФ </h1>
+            <p class="subtitle">Проверь свои знания Уголовного Кодекса👨‍🎓</p>
+            
+            <div class="feature-list">
+                <div class="feature">
+                    <div class="feature-icon">⏱️</div>
+                    <div>40 минут на игру</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📝</div>
+                    <div>40 вопросов</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">⭐</div>
+                    <div>Оценка 1-10 </div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">💡</div>
+                    <div>1 подсказка</div>
+                </div>
+            </div>
+
+            <div class="time-per-question">
+                <p>⏰ На каждый вопрос - 1 минута</p>
+                <p>🎯 Оцени свои знания по 10-балльной системе</p>
+                <div class="hint-info">
+                    <p>💡 У вас есть 1 подсказка - она подсветит правильный ответ!</p>
+                </div>
+            </div>
+
+            <button id="startBtn" class="btn pulse">🎮 Начать викторину</button>
+        </div>
+    </div>
+
+    <!-- Экран игры -->
+    <div id="gameScreen" class="screen">
+        <div class="container">
+            <div class="stats">
+                <div class="timer">⏱️ <span id="time">60</span>с</div>
+                <div class="score">⭐ <span id="score">0</span>/40</div>
+                <div class="hint-counter">💡 <span id="hintCount">1</span></div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div id="progress" class="progress"></div>
+                </div>
+                <div class="question-counter">Вопрос <span id="currentQuestion">1</span> из 40</div>
+            </div>
+
+            <div id="question" class="question"></div>
+            
+            <div id="options" class="options"></div>
+
+            <button id="hintBtn" class="btn btn-hint">💡 Использовать подсказку</button>
+        </div>
+    </div>
+
+    <!-- Экран результата -->
+    <div id="resultScreen" class="screen">
+        <div class="container">
+            <h1>🎓 Результат</h1>
+            
+            <div id="resultIcon" class="result-icon floating">⚖️</div>
+            
+            <div class="rating" id="rating">10/10</div>
+            <div class="rating-text" id="ratingText">Великолепно! Вы эксперт!</div>
+            
+            <div class="progress-container">
+                <p>Правильных ответов: <strong id="finalScore">0</strong> из 40</p>
+                <div class="progress-bar">
+                    <div id="finalProgress" class="progress"></div>
+                </div>
+                <p>Использовано подсказок: <strong id="usedHints">0</strong> из 1</p>
+            </div>
+
+            <button id="restartBtn" class="btn">🔄 Пройти снова</button>
+        </div>
+    </div>
+
+    <script>
+        // Полная база данных из 40 вопросов
+      const questions = [
+            {
+                description: "Убийство, то есть умышленное причинение смерти другому человеку",
+                options: ["Статья 105", "Статья 111", "Статья 112", "Статья 115"],
+                correct: 0
+            },
+            {
+                description: "Умышленное причинение тяжкого вреда здоровью",
+                options: ["Статья 111", "Статья 112", "Статья 115", "Статья 116"],
+                correct: 0
+            },
+            {
+                description: "Умышленное причинение средней тяжести вреда здоровью",
+                options: ["Статья 111", "Статья 112", "Статья 115", "Статья 116"],
+                correct: 1
+            },
+            {
+                description: "Умышленное причинение легкого вреда здоровью",
+                options: ["Статья 111", "Статья 112", "Статья 115", "Статья 116"],
+                correct: 2
+            },
+            {
+                description: "Побои или иные насильственные действия, причинившие физическую боль",
+                options: ["Статья 115", "Статья 116", "Статья 117", "Статья 118"],
+                correct: 1
+            },
+            {
+                description: "Похищение человека",
+                options: ["Статья 126", "Статья 127", "Статья 128", "Статья 129"],
+                correct: 0
+            },
+            {
+                description: "Изнасилование, то есть половое сношение с применением насилия",
+                options: ["Статья 131", "Статья 132", "Статья 133", "Статья 134"],
+                correct: 0
+            },
+            {
+                description: "Насильственные действия сексуального характера",
+                options: ["Статья 131", "Статья 132", "Статья 133", "Статья 134"],
+                correct: 1
+            },
+            {
+                description: "Кража, то есть тайное хищение чужого имущества",
+                options: ["Статья 158", "Статья 159", "Статья 160", "Статья 161"],
+                correct: 0
+            },
+            {
+                description: "Грабеж, то есть открытое хищение чужого имущества",
+                options: ["Статья 158", "Статья 159", "Статья 160", "Статья 161"],
+                correct: 3
+            },
+            {
+                description: "Разбой, то есть нападение с целью хищения чужого имущества",
+                options: ["Статья 161", "Статья 162", "Статья 163", "Статья 164"],
+                correct: 1
+            },
+            {
+                description: "Вымогательство, то есть требование передачи чужого имущества",
+                options: ["Статья 161", "Статья 162", "Статья 163", "Статья 164"],
+                correct: 2
+            },
+            {
+                description: "Незаконные приобретение, хранение наркотических средств",
+                options: ["Статья 228", "Статья 229", "Статья 230", "Статья 231"],
+                correct: 0
+            },
+            {
+                description: "Хищение либо вымогательство наркотических средств",
+                options: ["Статья 228", "Статья 229", "Статья 230", "Статья 231"],
+                correct: 1
+            },
+            {
+                description: "Незаконное приобретение, передача, сбыт, хранение оружия",
+                options: ["Статья 222", "Статья 223", "Статья 224", "Статья 225"],
+                correct: 0
+            },
+            {
+                description: "Хищение огнестрельного оружия",
+                options: ["Статья 226", "Статья 227", "Статья 228", "Статья 229"],
+                correct: 0
+            },
+            {
+                description: "Вовлечение несовершеннолетнего в совершение преступления",
+                options: ["Статья 150", "Статья 151", "Статья 152", "Статья 153"],
+                correct: 0
+            },
+        {
+                description: "Вовлечение несовершеннолетнего в антиобщественные действия",
+                options: ["Статья 150", "Статья 151", "Статья 152", "Статья 153"],
+                correct: 1
+            },
+            {
+                description: "Клевета, то есть распространение заведомо ложных сведений",
+                options: ["Статья 128.1", "Статья 129", "Статья 130", "Статья 131"],
+                correct: 0
+            },
+            {
+                description: "Оскорбление, то есть унижение чести и достоинства лица",
+                options: ["Статья 5.61 КоАП", "Статья 130 УК", "Статья 131 УК", "Статья 19.3 КоАП"],
+                correct: 0
+            },
+            {
+                description: "Нарушение неприкосновенности частной жизни",
+                options: ["Статья 137", "Статья 138", "Статья 139", "Статья 140"],
+                correct: 0
+            },
+            {
+                description: "Нарушение тайны переписки, телефонных переговоров",
+                options: ["Статья 137", "Статья 138", "Статья 139", "Статья 140"],
+                correct: 1
+            },
+            {
+                description: "Нарушение неприкосновенности жилища",
+                options: ["Статья 137", "Статья 138", "Статья 139", "Статья 140"],
+                correct: 2
+            },
+            {
+                description: "Вандализм, то есть осквернение зданий или иных сооружений",
+                options: ["Статья 213", "Статья 214", "Статья 215", "Статья 216"],
+                correct: 1
+            },
+            {
+                description: "Хулиганство, то есть грубое нарушение общественного порядка",
+                options: ["Статья 213", "Статья 214", "Статья 215", "Статья 216"],
+                correct: 0
+            },
+            {
+                description: "Угроза убийством или причинением тяжкого вреда здоровью",
+                options: ["Статья 119", "Статья 120", "Статья 121", "Статья 122"],
+                correct: 0
+            },
+            {
+                description: "Причинение смерти по неосторожности",
+                options: ["Статья 109", "Статья 110", "Статья 111", "Статья 112"],
+                correct: 0
+            },
+            {
+                description: "Мошенничество, то есть хищение чужого имущества обманом",
+                options: ["Статья 158", "Статья 159", "Статья 160", "Статья 161"],
+                correct: 1
+            },
+            {
+                description: "Присвоение или растрата чужого имущества",
+                options: ["Статья 158", "Статья 159", "Статья 160", "Статья 161"],
+                correct: 2
+            },
+            {
+                description: "Уничтожение или повреждение чужого имущества",
+                options: ["Статья 167", "Статья 168", "Статья 169", "Статья 170"],
+                correct: 0
+            },
+            {
+                description: "Склонение к потреблению наркотических средств",
+                options: ["Статья 228", "Статья 229", "Статья 230", "Статья 231"],
+                correct: 2
+            },
+            {
+                description: "Незаконное культивирование растений, содержащих наркотические средства",
+                options: ["Статья 228", "Статья 229", "Статья 230", "Статья 231"],
+                correct: 3
+            },
+            {
+                description: "Незаконное изготовление оружия",
+                options: ["Статья 222", "Статья 223", "Статья 224", "Статья 225"],
+                correct: 1
+            },
+            {
+                description: "Ненадлежащее исполнение обязанностей по охране оружия",
+                options: ["Статья 222", "Статья 223", "Статья 224", "Статья 225"],
+                correct: 3
+            },
+            {
+                description: "Заведомо ложное сообщение об акте терроризма",
+              options: ["Статья 205", "Статья 206", "Статья 207", "Статья 208"],
+                correct: 2
+            },
+            {
+                description: "Захват заложника",
+                options: ["Статья 205", "Статья 206", "Статья 207", "Статья 208"],
+                correct: 1
+            },
+            {
+                description: "Организация незаконного вооруженного формирования",
+                options: ["Статья 205", "Статья 206", "Статья 207", "Статья 208"],
+                correct: 3
+            },
+            {
+                description: "Надругательство над телами умерших",
+                options: ["Статья 244", "Статья 245", "Статья 246", "Статья 247"],
+                correct: 0
+            },
+            {
+                description: "Жестокое обращение с животными",
+                options: ["Статья 244", "Статья 245", "Статья 246", "Статья 247"],
+                correct: 1
+            },
+            {
+                description: "Подделка, изготовление или сбыт поддельных документов",
+                options: ["Статья 327", "Статья 159", "Статья 325", "Статья 326"],
+                correct: 0
+            },
+            {
+                description: "Пропаганда нетрадиционных сексуальных отношений среди несовершеннолетних",
+                options: ["Статья 6.21 КоАП", "Статья 242 УК", "Статья 5.26 КоАП", "Статья 20.3 КоАП"],
+                correct: 0
+            }
+        ];
+
+        // Элементы DOM
+        const startScreen = document.getElementById('startScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const timeElement = document.getElementById('time');
+        const scoreElement = document.getElementById('score');
+        const hintCountElement = document.getElementById('hintCount');
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const progressElement = document.getElementById('progress');
+        const currentQuestionElement = document.getElementById('currentQuestion');
+        const finalScoreElement = document.getElementById('finalScore');
+        const finalProgressElement = document.getElementById('finalProgress');
+        const ratingElement = document.getElementById('rating');
+        const ratingTextElement = document.getElementById('ratingText');
+        const resultIconElement = document.getElementById('resultIcon');
+        const usedHintsElement = document.getElementById('usedHints');
+
+        // Игровые переменные
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timeLeft = 60;
+        let timer;
+        let usedQuestions = [];
+        let totalTime = 60 * 40;
+        let hintsAvailable = 1;
+        let hintsUsed = 0;
+        let hintUsedOnCurrentQuestion = false;
+
+        // Перемешивание вопросов
+        function shuffleQuestions() {
+            usedQuestions = [...questions];
+            for (let i = usedQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [usedQuestions[i], usedQuestions[j]] = [usedQuestions[j], usedQuestions[i]];
+            }
+        }
+
+        // Начало игры
+        function startGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            timeLeft = 60;
+            totalTime = 60 * 40;
+            hintsAvailable = 1;
+            hintsUsed = 0;
+            hintUsedOnCurrentQuestion = false;
+            
+            shuffleQuestions();
+            updateScore();
+          updateHints();
+            updateTimer();
+            
+            startScreen.classList.remove('active');
+            resultScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            
+            showQuestion();
+            
+            clearInterval(timer);
+            timer = setInterval(updateTimer, 1000);
+        }
+
+        // Показать вопрос
+        function showQuestion() {
+            if (currentQuestionIndex >= 40 || totalTime <= 0) {
+                endGame();
+                return;
+            }
+            
+            const question = usedQuestions[currentQuestionIndex];
+            questionElement.textContent = question.description;
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            progressElement.style.width = ${(currentQuestionIndex / 40) * 100}%;
+            
+            optionsElement.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => checkAnswer(index));
+                optionsElement.appendChild(optionElement);
+            });
+
+            hintUsedOnCurrentQuestion = false;
+            updateHintButton();
+        }
+
+        // Обновление кнопки подсказки
+        function updateHintButton() {
+            if (hintsAvailable > 0 && !hintUsedOnCurrentQuestion) {
+                hintBtn.disabled = false;
+                hintBtn.textContent = 💡 Использовать подсказку;
+            } else {
+                hintBtn.disabled = true;
+                if (hintsAvailable === 0) {
+                    hintBtn.textContent = '💡 Подсказка использована😔';
+                } else {
+                    hintBtn.textContent = '💡 Подсказка уже использована на этом вопросе';
+                }
+            }
+        }
+
+        // Использование подсказки
+        function useHint() {
+            if (hintsAvailable > 0 && !hintUsedOnCurrentQuestion) {
+                const question = usedQuestions[currentQuestionIndex];
+                const correctOptionIndex = question.correct;
+                const options = document.querySelectorAll('.option');
+                
+                options[correctOptionIndex].classList.add('hint-highlight');
+                hintsAvailable--;
+                hintsUsed++;
+                hintUsedOnCurrentQuestion = true;
+                
+                updateHints();
+                updateHintButton();
+            }
+        }
+
+        // Проверка ответа
+        function checkAnswer(selectedIndex) {
+            const question = usedQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            if (selectedIndex === question.correct) {
+                options[selectedIndex].classList.add('correct');
+                score++;
+                updateScore();
+            } else {
+                options[selectedIndex].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+            }
+            
+            hintBtn.disabled = true;
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                timeLeft = 60;
+                updateTimer();
+                showQuestion();
+            }, 1500);
+        }
+
+        // Обновление счета
+        function updateScore() {
+            scoreElement.textContent = score;
+        }
+
+        // Обновление подсказок
+        function updateHints() {
+            hintCountElement.textContent = hintsAvailable;
+            usedHintsElement.textContent = hintsUsed;
+        }
+      // Обновление таймера
+        function updateTimer() {
+            timeLeft--;
+            totalTime--;
+            timeElement.textContent = timeLeft;
+            
+            if (timeLeft <= 0) {
+                currentQuestionIndex++;
+                timeLeft = 60;
+                if (currentQuestionIndex >= 40) {
+                    endGame();
+                } else {
+                    showQuestion();
+                }
+            }
+        }
+
+        // Расчет оценки
+        function calculateRating(score) {
+            const percentage = (score / 40) * 100;
+            let rating, text, icon;
+            
+            if (percentage >= 95) {
+                rating = "10/10"; text = "Великолепно! Вы эксперт!"; icon = "🏆";
+            } else if (percentage >= 85) {
+                rating = "9/10"; text = "Отлично! Превосходные знания!"; icon = "🎯";
+            } else if (percentage >= 75) {
+                rating = "8/10"; text = "Очень хорошо! Вы прекрасно разбираетесь!"; icon = "⭐";
+            } else if (percentage >= 65) {
+                rating = "7/10"; text = "Хорошо! Солидные знания!"; icon = "👍";
+            } else if (percentage >= 55) {
+                rating = "6/10"; text = "Неплохо! Есть хорошая база!"; icon = "💪";
+            } else if (percentage >= 45) {
+                rating = "5/10"; text = "Удовлетворительно! Можно лучше!"; icon = "📚";
+            } else if (percentage >= 35) {
+                rating = "4/10"; text = "Есть пробелы в знаниях!"; icon = "🤔";
+            } else if (percentage >= 25) {
+                rating = "3/10"; text = "Нужно подучить материал!"; icon = "📖";
+            } else if (percentage >= 15) {
+                rating = "2/10"; text = "Стоит серьезно заняться изучением!"; icon = "⚖️";
+            } else {
+                rating = "1/10"; text = "Пора открыть Уголовный Кодекс!"; icon = "🎓";
+            }
+            
+            return { rating, text, icon };
+        }
+
+        // Завершение игры
+        function endGame() {
+            clearInterval(timer);
+            gameScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+            
+            finalScoreElement.textContent = score;
+            finalProgressElement.style.width = ${(score / 40) * 100}%;
+            
+            const result = calculateRating(score);
+            ratingElement.textContent = result.rating;
+            ratingTextElement.textContent = result.text;
+            resultIconElement.textContent = result.icon;
+        }
+
+        // Обработчики событий
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+        hintBtn.addEventListener('click', useHint);
+    </script>
+</body>
+</html>
